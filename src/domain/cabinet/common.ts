@@ -36,6 +36,9 @@ export function roleLabel(role: string, index?: number) {
     case 'plinth-brace': return `Plinth brace ${index ?? 1}`;
     case 'top-rail-front': return 'Top rail front';
     case 'top-rail-support': return 'Top rail support';
+    case 'end-shelf': return 'End unit shelf';
+    case 'end-unit-side': return 'End unit side';
+    case 'end-unit-post': return 'End unit back post';
     default: return 'Panel';
   }
 }

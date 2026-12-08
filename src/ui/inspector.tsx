@@ -14,6 +14,7 @@ import { planModuleSplit, type SplitAxis } from '../domain/module-split';
 import { SheetLimitHint } from './sheet-limit-hint';
 import { CABINET_PRESETS } from '../domain/cabinet-presets';
 import { FrontIcon } from './front-icons';
+import { END_UNIT_MAX_WIDTH, END_UNIT_MIN_WIDTH, getEndUnitState } from '../domain/end-unit';
 
 const EGGER_COLORS: { article: string; name: string; hex: string }[] = [
   { article: 'W980 ST2',    name: 'Белый',               hex: '#F5F2ED' },
@@ -516,6 +517,8 @@ export function Inspector({ uiScale = 1, anchorRequest, onAnchorHandled, onActiv
   const updateSelectedCabinetSectionWidths = useAppStore((s) => s.updateSelectedCabinetSectionWidths);
   const updateSelectedCabinetTierHeight = useAppStore((s) => s.updateSelectedCabinetTierHeight);
   const upsertSelectedSectionDrawerBlock = useAppStore((s) => s.upsertSelectedSectionDrawerBlock);
+  const addEndUnit = useAppStore((s) => s.addEndUnit);
+  const updateEndUnit = useAppStore((s) => s.updateEndUnit);
   const removeSelectedSectionDrawerBlock = useAppStore((s) => s.removeSelectedSectionDrawerBlock);
   const setSelectedSection = useAppStore((s) => s.setSelectedSection);
   const panelControlBorder = isDarkBlue ? '#3f3f46' : '#ddd';
@@ -540,6 +543,7 @@ export function Inspector({ uiScale = 1, anchorRequest, onAnchorHandled, onActiv
   const selectedPart = !isMultiSelect && (selected?.type === 'part' || selected?.type === 'face')
     ? project.parts.find((p) => p.id === selected.partId) ?? null
     : null;
+  const endUnit = selectedPart?.meta?.groupId ? getEndUnitState(project.parts, selectedPart.meta.groupId) : null;
   const selectedDrillOp = useMemo(() => {
     if (!selectedDrill || !selectedPart || selectedPart.id !== selectedDrill.partId) return null;
     return (selectedPart.operations ?? []).filter(isDrillOperation).find((op) => op.id === selectedDrill.opId) ?? null;
@@ -1342,6 +1346,22 @@ export function Inspector({ uiScale = 1, anchorRequest, onAnchorHandled, onActiv
           </AccordionCard>
         </div>
 
+        {endUnit ? (
+          <div style={{ order: panelOrder.cabinet }}>
+          <AccordionCard title={t(language, 'endUnit')} summary={`${endUnit.width}×${endUnit.height}×${endUnit.depth}`} open onToggle={() => {}} isDarkBlue={isDarkBlue}>
+            <div style={{ display: 'grid', gap: 8, gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
+              <NumberField label={t(language, 'endUnitWidth')} value={endUnit.width} onChange={(value) => updateEndUnit(endUnit.groupId, { width: Math.max(END_UNIT_MIN_WIDTH, Math.min(END_UNIT_MAX_WIDTH, value)) })} />
+              <NumberField label={t(language, 'height')} value={endUnit.height} onChange={(value) => updateEndUnit(endUnit.groupId, { height: value })} />
+              <NumberField label={t(language, 'depth')} value={endUnit.depth} onChange={(value) => updateEndUnit(endUnit.groupId, { depth: value })} />
+              <NumberField label={t(language, 'thickness')} value={endUnit.thickness} onChange={(value) => updateEndUnit(endUnit.groupId, { thickness: value })} />
+              <NumberField label={t(language, 'endUnitShelves')} value={endUnit.shelfCount} onChange={(value) => updateEndUnit(endUnit.groupId, { shelfCount: value })} />
+              <NumberField label={t(language, 'endUnitPlinth')} value={endUnit.plinthHeight} onChange={(value) => updateEndUnit(endUnit.groupId, { plinthHeight: value })} />
+            </div>
+            <div style={{ ...hintStyle, marginTop: 8, marginBottom: 0 }}>{t(language, 'endUnitHint')}</div>
+          </AccordionCard>
+          </div>
+        ) : null}
+
         {moduleState ? (
           <div ref={cabinetPanelRef} style={{ order: panelOrder.cabinet }}>
           <AccordionCard title={t(language, 'cabinet')} summary={cabinetSummary} open={cabinetOpen} onToggle={() => setCabinetOpen((value) => !value)} isDarkBlue={isDarkBlue}>
@@ -1389,6 +1409,13 @@ export function Inspector({ uiScale = 1, anchorRequest, onAnchorHandled, onActiv
                 </OptionRow>
                 <OptionRow label={t(language, 'aprons')} checked={moduleState.withAprons} onChange={() => updateCabinetModule(moduleState.groupId, { withAprons: !moduleState.withAprons })} />
                 <OptionRow label={t(language, 'topOverFronts')} checked={moduleState.topOverFronts} onChange={() => updateCabinetModule(moduleState.groupId, { topOverFronts: !moduleState.topOverFronts })} />
+                <div style={{ display: 'grid', gap: 6, gridTemplateColumns: '1fr 1fr', marginTop: 6 }}>
+                  {(['left', 'right'] as const).map((side) => (
+                    <button key={side} onClick={() => addEndUnit(moduleState.groupId, side)} style={gridButtonStyle}>
+                      {t(language, side === 'left' ? 'addEndUnitLeft' : 'addEndUnitRight')}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 

@@ -10,6 +10,7 @@ import { applyApronJoinery } from './apply-aprons';
 import { applyBackPanelJoinery, applySectionBackPanelJoinery } from './apply-back-panels';
 import { applyBottomJoinery, applyTopJoinery } from './apply-carcass';
 import { applyDividerJoinery } from './apply-dividers';
+import { applyEndUnitJoinery } from './apply-end-unit';
 import { applyFrontHinges } from './apply-fronts';
 import { applyShelfJoinery } from './apply-shelves';
 
@@ -101,7 +102,11 @@ export function applyGeneratedJoinery(parts: Part[], rules: AutoJointRuleDraft =
     byGroup.set(groupId, [...(byGroup.get(groupId) ?? []), part]);
   });byGroup.forEach((groupParts) => {
     const ctx = createGroupJoineryContext(groupParts, previousParts, rules, updates, shelfDebugDecisions);
-    if (!ctx) return;
+    // Not a cabinet: an end unit (triangular stellage) has joinery of its own.
+    if (!ctx) {
+      applyEndUnitJoinery(groupParts, rules, updates);
+      return;
+    }
     applyTopJoinery(ctx);
     applyFrontHinges(ctx);
     applyBackPanelJoinery(ctx);

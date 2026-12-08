@@ -34,7 +34,10 @@ export type PartRole =
   | 'plinth-back'
   | 'plinth-brace'
   | 'top-rail-front'
-  | 'top-rail-support';
+  | 'top-rail-support'
+  | 'end-shelf'
+  | 'end-unit-side'
+  | 'end-unit-post';
 
 /**
  * Прямоугольный вырез в углу пластины, лежащей в плоскости XY (толщина по Z, как у задней стенки):
@@ -44,6 +47,14 @@ export type PartCornerNotch = {
   corner: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
   width: number;
   height: number;
+};
+
+/**
+ * Треугольная пластина, лежащая горизонтально (толщина по Y): прямоугольный треугольник на габарите width (X) × thickness (Z),
+ * прямой угол — в названном углу (back — сторона меньшего Z).
+ */
+export type PartTriangle = {
+  rightAngle: 'back-left' | 'back-right' | 'front-left' | 'front-right';
 };
 
 export type Part = {
@@ -57,6 +68,7 @@ export type Part = {
   rotation: Vec3;
   operations: MachiningOperation[];
   cornerNotches?: PartCornerNotch[];
+  triangle?: PartTriangle;
   meta?: {
     groupId?: string;
     role?: PartRole;
@@ -92,6 +104,8 @@ export type Part = {
     leftSupportPartId?: string;
     rightSupportPartId?: string;
     shelfDrillReferenceDepth?: number;
+    /** End unit (triangular stellage) spec, on its side panel. */
+    endUnit?: import('./end-unit').EndUnitSpec;
   };
 };
 
@@ -117,8 +131,25 @@ export function createPanelPart(input?: Partial<Part>): Part {
     rotation: input?.rotation ?? { x: 0, y: 0, z: 0 },
     operations: input?.operations ?? [],
     ...(input?.cornerNotches?.length ? { cornerNotches: input.cornerNotches } : {}),
+    ...(input?.triangle ? { triangle: input.triangle } : {}),
     meta: input?.meta,
   };
+}
+
+/**
+ * Контур треугольной горизонтальной пластины в плоскости XZ: x — от левой кромки, y — от задней (меньший Z) к передней.
+ * Вершины: прямой угол и концы катетов.
+ */
+export function getTriangleOutlineXZ(part: Pick<Part, 'width' | 'thickness' | 'triangle'>): Array<{ x: number; y: number }> {
+  const w = part.width;
+  const d = part.thickness;
+  switch (part.triangle?.rightAngle) {
+    case 'back-left': return [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: 0, y: d }];
+    case 'back-right': return [{ x: w, y: 0 }, { x: w, y: d }, { x: 0, y: 0 }];
+    case 'front-left': return [{ x: 0, y: d }, { x: 0, y: 0 }, { x: w, y: d }];
+    case 'front-right': return [{ x: w, y: d }, { x: 0, y: d }, { x: w, y: 0 }];
+    default: return [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: d }, { x: 0, y: d }];
+  }
 }
 
 /**

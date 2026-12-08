@@ -30,6 +30,9 @@ const EN_ROLE_LABELS: Record<PartRole | 'panel', string> = {
   'plinth-brace': 'Plinth brace',
   'top-rail-front': 'Top rail front',
   'top-rail-support': 'Top rail support',
+  'end-shelf': 'End unit shelf',
+  'end-unit-side': 'End unit side',
+  'end-unit-post': 'End unit back post',
 };
 
 const RU_ROLE_LABELS: Record<PartRole | 'panel', string> = {
@@ -61,6 +64,9 @@ const RU_ROLE_LABELS: Record<PartRole | 'panel', string> = {
   'plinth-brace': 'Перемычка цоколя',
   'top-rail-front': 'Передняя верхняя планка',
   'top-rail-support': 'Опора верхней планки',
+  'end-shelf': 'Полка торцевого стеллажа',
+  'end-unit-side': 'Боковина торцевого стеллажа',
+  'end-unit-post': 'Задняя стойка торцевого стеллажа',
 };
 
 function getLocalizedRoleLabel(role: PartRole | 'panel', lang: Lang) {

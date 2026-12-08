@@ -41,6 +41,9 @@ function getPartCategory(role?: PartRole): PartCategoryId {
       return 'frame';
     case 'partition':
     case 'shelf':
+    case 'end-shelf':
+    case 'end-unit-side':
+    case 'end-unit-post':
       return 'sections';
     case 'tier-divider':
     case 'apron':

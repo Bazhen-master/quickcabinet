@@ -7,7 +7,7 @@ import { useAppStore, useProject } from '../app/store';
 import { getCabinetModuleState, getCabinetOpenings, getLeafTierSections, getLocalZonesForSection, getOpeningRange, toOpeningRef } from '../domain/cabinet-builder';
 import { getCabinetTierSpecs } from '../domain/cabinet-layout';
 import { buildSnapCandidates, collidesWithAny, getBounds, getProjectCenter, type PartBounds } from '../domain/geometry';
-import { getPartOutlineXY, type Part, type PartFace } from '../domain/part';
+import { getPartOutlineXY, getTriangleOutlineXZ, type Part, type PartFace } from '../domain/part';
 import { getDrillGroupToken } from '../domain/project';
 import { getDrillConflictIds } from '../domain/drill-spacing';
 import { getFaceAxis, isDrillOperation, isGrooveOperation, type DrillOperation } from '../domain/drill';
@@ -408,6 +408,20 @@ function NotchedPanelGeometry({ part }: { part: Part }) {
   return <primitive object={geometry} attach="geometry" />;
 }
 
+/** Горизонтальная треугольная пластина (торцевой стеллаж): контур в XZ, выдавленный на толщину по Y, по центру детали. */
+function TrianglePanelGeometry({ part }: { part: Part }) {
+  const geometry = useMemo(() => {
+    // Shape Y is the part's Z (from the back); rotating the extrusion about X turns shape Y into world Z and depth into -Y.
+    const shape = new THREE.Shape(getTriangleOutlineXZ(part).map((point) => new THREE.Vector2(point.x - part.width / 2, point.y - part.thickness / 2)));
+    const extruded = new THREE.ExtrudeGeometry(shape, { depth: part.height, bevelEnabled: false });
+    extruded.rotateX(Math.PI / 2);
+    extruded.translate(0, part.height / 2, 0);
+    return extruded;
+  }, [part]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return <primitive object={geometry} attach="geometry" />;
+}
+
 // Memoized: a project change keeps unchanged parts as the same objects, so only changed parts re-render.
 const PartMesh = memo(function PartMesh({ part }: { part: Part }) {
   const selectPart = useAppStore((s) => s.selectPart);
@@ -425,6 +439,11 @@ const PartMesh = memo(function PartMesh({ part }: { part: Part }) {
   const isGroupSelected = useAppStore((s) => s.activeTool !== 'place-front' && s.selected?.type === 'group' && s.selected.groupId === part.meta?.groupId);
   const showSingleLabel = useAppStore((s) => (s.selected?.type === 'part' || s.selected?.type === 'face') && s.selected.partId === part.id && s.selectedPartIds.length <= 1);
   const boxArgs = useMemo<[number, number, number]>(() => [part.width, part.height, part.thickness], [part.width, part.height, part.thickness]);
+  // A triangular plate has only two straight edge faces (the back and the end at its right angle); rectangular face layers
+  // elsewhere would catch clicks in the empty half of its box.
+  const hasFaceLayer = (face: PartFace) => !part.triangle
+    || face === (part.triangle.rightAngle.startsWith('back') ? 'back' : 'front')
+    || face === (part.triangle.rightAngle.endsWith('left') ? 'left' : 'right');
   const xrayOpacity = isSelected || isGroupSelected || isHovered ? 0.48 : 0.22;
   const roleColor = showRoleColors ? (ROLE_COLORS[part.meta?.role ?? ''] ?? '#94a3b8') : null;
   const meshColor = isSelected || isGroupSelected ? '#f5d0a9' : (roleColor ?? part.meta?.displayColor ?? materialColor ?? (isDarkBlue ? '#f1f5f9' : '#d6d3d1'));
@@ -444,7 +463,7 @@ const PartMesh = memo(function PartMesh({ part }: { part: Part }) {
         renderOrder={xrayMode ? 10 : 1}
         onClick={(e) => { e.stopPropagation(); selectPart(part.id, !!(e.nativeEvent as MouseEvent).ctrlKey || !!(e.nativeEvent as MouseEvent).metaKey); }}
       >
-        {part.cornerNotches?.length ? <NotchedPanelGeometry part={part} /> : <boxGeometry args={boxArgs} />}
+        {part.cornerNotches?.length ? <NotchedPanelGeometry part={part} /> : part.triangle ? <TrianglePanelGeometry part={part} /> : <boxGeometry args={boxArgs} />}
         <meshStandardMaterial
           color={meshColor}
           emissive={isHovered ? HOVER_COLOR : '#000000'}
@@ -461,12 +480,12 @@ const PartMesh = memo(function PartMesh({ part }: { part: Part }) {
         <Edges renderOrder={xrayMode ? 20 : 2} color={isHovered ? HOVER_COLOR : (isDarkBlue ? '#8b8b92' : '#444')} />
       </mesh>
       {isHovered ? <HoverOutline args={boxArgs} /> : null}
-      <FaceLayer part={part} face="front" position={[0, 0, part.thickness / 2 + 0.6]} rotation={[0, 0, 0]} size={[part.width, part.height]} />
-      <FaceLayer part={part} face="back" position={[0, 0, -part.thickness / 2 - 0.6]} rotation={[0, Math.PI, 0]} size={[part.width, part.height]} />
-      <FaceLayer part={part} face="top" position={[0, part.height / 2 + 0.6, 0]} rotation={[-Math.PI / 2, 0, 0]} size={[part.width, part.thickness]} />
-      <FaceLayer part={part} face="bottom" position={[0, -part.height / 2 - 0.6, 0]} rotation={[Math.PI / 2, 0, 0]} size={[part.width, part.thickness]} />
-      <FaceLayer part={part} face="left" position={[-part.width / 2 - 0.6, 0, 0]} rotation={[0, Math.PI / 2, 0]} size={[part.thickness, part.height]} />
-      <FaceLayer part={part} face="right" position={[part.width / 2 + 0.6, 0, 0]} rotation={[0, -Math.PI / 2, 0]} size={[part.thickness, part.height]} />
+      {hasFaceLayer('front') ? <FaceLayer part={part} face="front" position={[0, 0, part.thickness / 2 + 0.6]} rotation={[0, 0, 0]} size={[part.width, part.height]} /> : null}
+      {hasFaceLayer('back') ? <FaceLayer part={part} face="back" position={[0, 0, -part.thickness / 2 - 0.6]} rotation={[0, Math.PI, 0]} size={[part.width, part.height]} /> : null}
+      {hasFaceLayer('top') ? <FaceLayer part={part} face="top" position={[0, part.height / 2 + 0.6, 0]} rotation={[-Math.PI / 2, 0, 0]} size={[part.width, part.thickness]} /> : null}
+      {hasFaceLayer('bottom') ? <FaceLayer part={part} face="bottom" position={[0, -part.height / 2 - 0.6, 0]} rotation={[Math.PI / 2, 0, 0]} size={[part.width, part.thickness]} /> : null}
+      {hasFaceLayer('left') ? <FaceLayer part={part} face="left" position={[-part.width / 2 - 0.6, 0, 0]} rotation={[0, Math.PI / 2, 0]} size={[part.thickness, part.height]} /> : null}
+      {hasFaceLayer('right') ? <FaceLayer part={part} face="right" position={[part.width / 2 + 0.6, 0, 0]} rotation={[0, -Math.PI / 2, 0]} size={[part.thickness, part.height]} /> : null}
       {showSingleLabel && (
         <Html position={[0, part.height / 2 + 22, 0]} center>
           <div style={{ fontSize: 12, background: isDarkBlue ? 'rgba(36,36,39,0.94)' : 'rgba(255,255,255,0.92)', color: isDarkBlue ? '#f4f4f5' : '#111', padding: '3px 7px 4px', borderRadius: 6, border: `1px solid ${isDarkBlue ? '#52525b' : '#ddd'}`, whiteSpace: 'nowrap', lineHeight: 1.4, pointerEvents: 'none' }}>

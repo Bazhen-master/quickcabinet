@@ -23,7 +23,7 @@
 import { isDrillOperation, isGrooveOperation, type DrillOperation, type GrooveOperation } from './drill';
 import { getFacePointWorld } from './face-coords';
 import { getPlyFaces, numberParts, PRODUCT_NUMBER } from './nc-export';
-import { getPartOutlineXY, type Part, type PartFace, type Vec3 } from './part';
+import { getPartOutlineXY, getTriangleOutlineXZ, type Part, type PartFace, type Vec3 } from './part';
 
 export type PlyTool = 'T3' | 'T6' | 'T7' | 'T8';
 
@@ -310,11 +310,12 @@ function toPlyGroove(part: Part, frame: ReturnType<typeof getPlyFrame>, op: Groo
  */
 function getPlyContour(part: Part, frame: ReturnType<typeof getPlyFrame>, shift: number) {
   const inPlane = Boolean(part.cornerNotches?.length) && getSheetThickness(part) === part.thickness;
+  const lyingTriangle = Boolean(part.triangle) && getSheetThickness(part) === part.height;
+  const toMachine = (world: Vec3) => ({ x: coordinateAlong(part, frame.xDirection, world), y: coordinateAlong(part, frame.yDirection, world) });
   const points = inPlane
-    ? getPartOutlineXY(part).map((point) => {
-        const world = { x: part.position.x - part.width / 2 + point.x, y: part.position.y - part.height / 2 + point.y, z: part.position.z };
-        return { x: coordinateAlong(part, frame.xDirection, world), y: coordinateAlong(part, frame.yDirection, world) };
-      })
+    ? getPartOutlineXY(part).map((point) => toMachine({ x: part.position.x - part.width / 2 + point.x, y: part.position.y - part.height / 2 + point.y, z: part.position.z }))
+    : lyingTriangle
+    ? getTriangleOutlineXZ(part).map((point) => toMachine({ x: part.position.x - part.width / 2 + point.x, y: part.position.y, z: part.position.z - part.thickness / 2 + point.y }))
     : [
         { x: 0, y: 0 },
         { x: frame.width, y: 0 },
@@ -326,8 +327,8 @@ function getPlyContour(part: Part, frame: ReturnType<typeof getPlyFrame>, shift:
     return sum + point.x * next.y - next.x * point.y;
   }, 0);
   const outline = area < 0 ? [...points].reverse() : points;
-  // Контур деталей прямоугольный (углы 90°), поэтому вершина уходит наружу на радиус вдоль
-  // нормалей обоих рёбер. Обход против часовой: наружная нормаль ребра (dx, dy) — (dy, -dx).
+  // Вершина уходит наружу на радиус по биссектрисе: смещение (n1 + n2) / (1 + n1·n2) — при угле 90° это просто n1 + n2,
+  // у треугольника (острые углы) — точка пересечения смещённых рёбер. Обход против часовой: наружная нормаль ребра (dx, dy) — (dy, -dx).
   const normal = (a: { x: number; y: number }, b: { x: number; y: number }) => {
     const length = Math.hypot(b.x - a.x, b.y - a.y) || 1;
     return { x: (b.y - a.y) / length, y: -(b.x - a.x) / length };
@@ -335,9 +336,10 @@ function getPlyContour(part: Part, frame: ReturnType<typeof getPlyFrame>, shift:
   const ccw = outline.map((point, index) => {
     const prev = normal(outline[(index - 1 + outline.length) % outline.length], point);
     const next = normal(point, outline[(index + 1) % outline.length]);
+    const miter = CONTOUR_CUTTER_RADIUS / Math.max(0.05, 1 + prev.x * next.x + prev.y * next.y);
     return {
-      x: point.x + CONTOUR_CUTTER_RADIUS * (prev.x + next.x) + shift,
-      y: point.y + CONTOUR_CUTTER_RADIUS * (prev.y + next.y) + shift,
+      x: point.x + miter * (prev.x + next.x) + shift,
+      y: point.y + miter * (prev.y + next.y) + shift,
     };
   });
   const start = ccw.reduce((best, point, index) => {

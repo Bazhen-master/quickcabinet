@@ -3,6 +3,7 @@ import { addDrillToPart, addDrillsToPart, addPart, addParts, createProject, getD
 import { isGenericSketchName, nextSketchName, type ProjectSketch } from '../domain/sketch';
 import { loadSavedProjectProgress, openProjectFromFile, saveProjectProgress, saveToSlot as saveSlotData, loadFromSlot as loadSlotData, deleteSaveSlot as deleteSlotData } from '../infra/save-load';
 import { addPartitionToLayoutSection, addShelfToLayoutSection, buildSimpleCabinet, getCabinetModuleState, getCabinetOpenings, getDefaultTierSection, getFrontSpecId, getDrawerStackForSection, getLeafSectionInnerSpan, getLeafSections, getLeafTierSections, getLocalZonesForSection, extendOpeningRef, rebuildCabinetGroup, removeCabinetElementFromLayout, replaceGroupParts, setFrontHingeInLayout, setFrontOnOpening, setFrontsOnAllOpenings as layoutWithFrontsOnAllOpenings, updateCabinetSectionWidths, updateCabinetTierHeight, updateLocalTierDividerLayout, updateTierDividerLayout, type CabinetBackPanelKind, type CabinetPlinthKind, type CabinetFrontMode, type CabinetFrontOpeningMode, type CabinetModuleState, type CabinetOpeningRef, type CabinetTopMode } from '../domain/cabinet-builder';
+import { buildEndUnit, rebuildEndUnit, END_UNIT_MAX_WIDTH, END_UNIT_MIN_WIDTH, type EndUnitSide, type EndUnitSpec } from '../domain/end-unit';
 import { createCabinetLayout, getCabinetTierSpecs, removeDrawerStack, setShelfElevations, setShelfApron as setShelfApronInLayout, updateAllFronts, upsertDrawerBlockInSection, type CabinetFrontHinge, type CabinetFrontKind, type CabinetLayout, type DrawerBlockAnchor, type DrawerBlockInput, type DrawerRunnerLength, type DrawerRunnerLengthMode, type DrawerRunnerType } from '../domain/cabinet-layout';
 import { clampPartSize, createPanelPart, roundDownToMillimeter, type Part, type PartFace } from '../domain/part';
 import { createDrillOperation, getFaceAxis, type DrillOperation } from '../domain/drill';
@@ -104,6 +105,9 @@ type AppState = {
   addCabinet: () => void;
   /** Adds a finished preset cabinet (dresser, nightstand, TV stand, wardrobe) next to the others. */
   addCabinetPreset: (presetId: CabinetPresetId) => void;
+  /** A triangular end unit next to a cabinet, sized after it. */
+  addEndUnit: (cabinetGroupId: string, side: EndUnitSide) => void;
+  updateEndUnit: (groupId: string, patch: Partial<EndUnitSpec>) => void;
 
   updateHoleDraft: (patch: Partial<HoleDraft>) => void;
   updateCabinetDraft: (patch: Partial<CabinetDraft>) => void;
@@ -753,6 +757,45 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ history: applyProject(state.history, next), selected: groupId ? { type: 'group', groupId } : { type: 'part', partId: parts[0].id }, selectedPartIds: groupId ? [] : [parts[0].id], selectedDrill: null, lastValidationErrors: [] });
   },
 
+  addEndUnit: (cabinetGroupId, side) => {
+    const state = get();
+    const project = state.history.present;
+    const cabinet = getCabinetModuleState(project.parts, cabinetGroupId);
+    if (!cabinet) return;
+    const parts = applyGeneratedJoinery(buildEndUnit({
+      side,
+      width: Math.max(END_UNIT_MIN_WIDTH, Math.min(END_UNIT_MAX_WIDTH, Math.round(cabinet.depth * 0.6))),
+      height: cabinet.height,
+      depth: cabinet.depth,
+      thickness: cabinet.thickness,
+      shelfCount: 2,
+      plinthHeight: cabinet.withPlinth ? cabinet.plinthHeight : 0,
+      name: `${cabinet.name} · ${state.language === 'ru' ? 'торцевой стеллаж' : 'end unit'}`,
+      anchor: { x: cabinet.position.x + (side === 'left' ? -cabinet.width / 2 : cabinet.width / 2), y: cabinet.position.y, z: cabinet.position.z },
+    }), state.jointRules);
+    const blocker = findMoveBlocker(parts, project.parts);
+    if (blocker) {
+      set({ lastValidationErrors: [state.language === 'ru' ? `Стеллаж не встаёт: мешает «${getPartOwnLabel(blocker, state.language)}»` : `No room for the end unit: "${getPartOwnLabel(blocker, state.language)}" is in the way`] });
+      return;
+    }
+    set({
+      history: applyProject(state.history, addParts(project, parts)),
+      selected: { type: 'part', partId: parts[0]!.id },
+      selectedPartIds: [parts[0]!.id],
+      selectedDrill: null,
+      selectedSection: null,
+      selectedOpening: null,
+      lastValidationErrors: [],
+    });
+  },
+  updateEndUnit: (groupId, patch) => {
+    const state = get();
+    const project = state.history.present;
+    const rebuilt = rebuildEndUnit(project.parts, groupId, patch);
+    if (!rebuilt) return;
+    const replacement = applyGeneratedJoinery(rebuilt, state.jointRules);
+    set({ history: applyProject(state.history, replaceParts(project, [...project.parts.filter((part) => part.meta?.groupId !== groupId), ...replacement])), lastValidationErrors: [] });
+  },
   addCabinetPreset: (presetId) => {
     const state = get();
     const project = state.history.present;
