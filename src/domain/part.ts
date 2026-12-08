@@ -136,6 +136,11 @@ export function createPanelPart(input?: Partial<Part>): Part {
   };
 }
 
+/** Толщина плиты — наименьший размер детали (Part.thickness — это размер по Z). */
+export function getSheetThickness(part: Pick<Part, 'width' | 'height' | 'thickness'>): number {
+  return Math.min(part.width, part.height, part.thickness);
+}
+
 /**
  * Контур треугольной горизонтальной пластины в плоскости XZ: x — от левой кромки, y — от задней (меньший Z) к передней.
  * Вершины: прямой угол и концы катетов.

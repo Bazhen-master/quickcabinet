@@ -23,7 +23,7 @@
 import { isDrillOperation, isGrooveOperation, type DrillOperation, type GrooveOperation } from './drill';
 import { getFacePointWorld } from './face-coords';
 import { getPlyFaces, numberParts, PRODUCT_NUMBER } from './nc-export';
-import { getPartOutlineXY, getTriangleOutlineXZ, type Part, type PartFace, type Vec3 } from './part';
+import { getPartOutlineXY, getSheetThickness, getTriangleOutlineXZ, type Part, type PartFace, type Vec3 } from './part';
 
 export type PlyTool = 'T3' | 'T6' | 'T7' | 'T8';
 
@@ -261,11 +261,6 @@ function getPlyTool(op: DrillOperation): PlyTool {
   const byDiameter = PLY_TOOL_BY_DIAMETER[Math.round(op.diameter)];
   if (byDiameter) return byDiameter;
   return !op.through && op.depth <= MARK_MAX_DEPTH ? 'T3' : 'T6';
-}
-
-/** Толщина плиты — наименьший размер детали: у стоящей боковины `thickness` означает глубину. */
-function getSheetThickness(part: Part) {
-  return Math.min(part.width, part.height, part.thickness);
 }
 
 function isThroughOp(part: Part, op: DrillOperation) {

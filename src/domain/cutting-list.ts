@@ -1,4 +1,4 @@
-﻿import type { Part, PartRole } from './part';
+﻿import { getSheetThickness, type Part, type PartRole } from './part';
 import type { Lang } from '../i18n';
 import { getLocalizedPartShortName } from './part-label';
 
@@ -85,7 +85,7 @@ export function buildCuttingList(parts: Part[], lang: Lang = 'en'): CuttingListR
         role: part.meta?.role ?? 'panel',
         width: dims.width,
         height: dims.height,
-        thickness: Math.round(part.thickness),
+        thickness: Math.round(getSheetThickness(part)),
       };
     });
 }

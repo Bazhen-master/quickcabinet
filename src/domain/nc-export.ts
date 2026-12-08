@@ -1,6 +1,6 @@
 import type { DrillOperation } from './drill';
 import { getFacePointWorld } from './face-coords';
-import type { Part } from './part';
+import { getSheetThickness, type Part } from './part';
 
 function asMm(value: number) {
   return Number.isFinite(value) ? value.toFixed(3) : '0.000';
@@ -80,7 +80,7 @@ export function buildNcProgram(parts: Part[]) {
       lines.push(`  ROLE=${part.meta?.role ?? 'panel'}`);
       lines.push(`  L=${asMm(dims.height)}`);
       lines.push(`  W=${asMm(dims.width)}`);
-      lines.push(`  T=${asMm(part.thickness)}`);
+      lines.push(`  T=${asMm(getSheetThickness(part))}`);
       lines.push(`  DRILLS=${drills.length}`);
       drills.forEach((op) => lines.push(`  ${drillToNcLine(op)}`));
       lines.push(`END PART`);
