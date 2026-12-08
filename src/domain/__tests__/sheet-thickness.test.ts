@@ -26,4 +26,8 @@ describe('толщина плиты в раскрое и текстовом эк
     expect(tLines.length).toBeGreaterThan(0);
     for (const line of tLines) expect(['T=16.000', 'T=3.000']).toContain(line);
   });
+
+  it('текстовый экспорт не выдаёт себя за программу станка', () => {
+    expect(buildNcProgram(parts)).not.toContain('Woodmaster');
+  });
 });

@@ -26,7 +26,7 @@ function downloadBlob(content: string, filename: string, mimeType: string) {
 }
 
 export function saveNcExport(parts: Part[]) {
-  downloadBlob(buildNcProgram(parts), `razkroy-${nowStamp()}.nc`, 'text/plain;charset=utf-8');
+  downloadBlob(buildNcProgram(parts), `holes-${nowStamp()}.txt`, 'text/plain;charset=utf-8');
 }
 
 export function saveProductionCsvExport(parts: Part[], lang: Lang = 'ru') {

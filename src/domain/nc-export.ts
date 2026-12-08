@@ -20,7 +20,8 @@ function getCuttingDimensions(part: Part) {
   };
 }
 
-function drillToNcLine(op: DrillOperation) {
+function drillToNcLine(part: Part, op: DrillOperation) {
+  const through = op.through || (getPlyFaces(part).has(op.face) && op.depth >= getSheetThickness(part));
   return [
     'DRILL',
     `FACE=${op.face.toUpperCase()}`,
@@ -28,7 +29,7 @@ function drillToNcLine(op: DrillOperation) {
     `Y=${asMm(op.y)}`,
     `DIA=${asMm(op.diameter)}`,
     `DEPTH=${asMm(op.depth)}`,
-    `THROUGH=${op.through ? '1' : '0'}`,
+    `THROUGH=${through ? '1' : '0'}`,
   ].join(' ');
 }
 
@@ -50,7 +51,7 @@ export function buildNcProgram(parts: Part[]) {
 
   const lines: string[] = [];
   lines.push('; ================================================');
-  lines.push('; Furniture CNC Export (Woodmaster compatible)');
+  lines.push('; Furniture hole map (reference list, NOT a machine program)');
   lines.push(`; Date: ${dateStr}`);
   lines.push(`; Total parts: ${visibleParts.length}`);
   lines.push(`; Cabinets: ${groupIds.length}`);
@@ -82,7 +83,7 @@ export function buildNcProgram(parts: Part[]) {
       lines.push(`  W=${asMm(dims.width)}`);
       lines.push(`  T=${asMm(getSheetThickness(part))}`);
       lines.push(`  DRILLS=${drills.length}`);
-      drills.forEach((op) => lines.push(`  ${drillToNcLine(op)}`));
+      drills.forEach((op) => lines.push(`  ${drillToNcLine(part, op)}`));
       lines.push(`END PART`);
       lines.push('');
       globalIndex++;

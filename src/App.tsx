@@ -548,17 +548,17 @@ export default function App() {
                         <span>{ru ? 'Раскрой' : 'Cutting list'}</span>
                         <span style={formatTagStyle}>CSV</span>
                       </button>
-                      <button onClick={() => saveNcExport(project.parts)} title={ru ? 'Программа раскроя для Woodmaster' : 'Cutting program for Woodmaster'} style={exportButtonStyle}>
+                      <button onClick={() => saveNcExport(project.parts)} title={ru ? 'Список деталей и отверстий для проверки, не программа станка' : 'Parts and holes reference list, not a machine program'} style={exportButtonStyle}>
                         <span aria-hidden="true">⬇</span>
-                        <span>{ru ? 'Раскрой для станка' : 'CNC cutting'}</span>
-                        <span style={formatTagStyle}>NC</span>
+                        <span>{ru ? 'Карта отверстий' : 'Hole map'}</span>
+                        <span style={formatTagStyle}>TXT</span>
                       </button>
-                      <button onClick={() => savePresadkaZip(project.parts, project.name)} title={ru ? 'Программы присадки для Woodmaster' : 'Boring programs for Woodmaster'} style={exportButtonStyle}>
+                      <button onClick={() => savePresadkaZip(project.parts, project.name)} title={ru ? 'Программы присадки для Woodmaster (профиль цеха 26163)' : 'Boring programs for Woodmaster (shop profile 26163)'} style={exportButtonStyle}>
                         <span aria-hidden="true">⬇</span>
                         <span>{ru ? 'Присадка' : 'Boring'}</span>
                         <span style={formatTagStyle}>ZIP</span>
                       </button>
-                      <button onClick={() => savePeredelkaZip(project.parts)} title={ru ? 'Пластевая обработка и контур для обрабатывающего центра' : 'Face machining and contour for the CNC router'} style={exportButtonStyle}>
+                      <button onClick={() => savePeredelkaZip(project.parts)} title={ru ? 'Пластевая обработка и контур для обрабатывающего центра (профиль цеха 26163)' : 'Face machining and contour for the CNC router (shop profile 26163)'} style={exportButtonStyle}>
                         <span aria-hidden="true">⬇</span>
                         <span>{ru ? 'Переделка' : 'Face machining'}</span>
                         <span style={formatTagStyle}>ZIP</span>
