@@ -2,7 +2,7 @@
 import type { Part, PartFace } from '../part';
 import { projectWorldPointToFace, getFacePointWorld } from '../face-coords';
 import { createDrillOperation, getFaceAxis, isDrillOperation } from '../drill';
-import { type AutoJointRuleDraft, CONFIRMAT_HEAD_DEPTH, CONFIRMAT_HEAD_DIAMETER, CONFIRMAT_THREAD_DEPTH, CONFIRMAT_THREAD_DIAMETER, MINIFIX_CONNECTOR_CHANNEL_HOLE_DIAMETER, RAFIX_CENTER_FROM_EDGE, RAFIX_MATE_DEPTH, RAFIX_MATE_DIAMETER, camCenterOffsetFromEdge, createBackPanelRafixHousingOps, getBackPanelDistributedOffsets, getBackPanelRearInset, getCamCenterOffsetFromMountingEdge, getCamCenterOffsetFromTopEdge, getFaceMaxDepth, getWorldAnchorPosition, shiftRafixMateTowardCenter, withGeneratedSource } from './core';
+import { type AutoJointRuleDraft, confirmatHostHole, CONFIRMAT_HEAD_DIAMETER, CONFIRMAT_THREAD_DEPTH, CONFIRMAT_THREAD_DIAMETER, MINIFIX_CONNECTOR_CHANNEL_HOLE_DIAMETER, RAFIX_CENTER_FROM_EDGE, RAFIX_MATE_DEPTH, RAFIX_MATE_DIAMETER, camCenterOffsetFromEdge, createBackPanelRafixHousingOps, getBackPanelDistributedOffsets, getBackPanelRearInset, getCamCenterOffsetFromMountingEdge, getCamCenterOffsetFromTopEdge, getFaceMaxDepth, getWorldAnchorPosition, shiftRafixMateTowardCenter, withGeneratedSource } from './core';
 
 export function createBackPanelTopConfirmatOps(topPart: Part, backPanel: Part) {
   const source = withGeneratedSource(topPart, 'back-panel', 'top-back-confirmat');
@@ -19,8 +19,7 @@ export function createBackPanelTopConfirmatOps(topPart: Part, backPanel: Part) {
         x: topAnchor.x,
         y: topAnchor.y,
         diameter: CONFIRMAT_HEAD_DIAMETER,
-        depth: Math.min(CONFIRMAT_HEAD_DEPTH, topPart.height),
-        through: false,
+        ...confirmatHostHole(topPart),
         templateName: 'Back panel top confirmat',
         feature: 'confirmat',
       });
@@ -206,8 +205,7 @@ export function createBackPanelBottomConfirmatOps(bottomPart: Part, backPanel: P
           x: bottomAnchor.x,
           y: bottomAnchor.y,
           diameter: CONFIRMAT_HEAD_DIAMETER,
-          depth: Math.min(CONFIRMAT_HEAD_DEPTH, bottomPart.height),
-          through: false,
+          ...confirmatHostHole(bottomPart),
           templateName: 'Back panel bottom confirmat',
           feature: 'confirmat',
         });
@@ -245,8 +243,7 @@ export function createBackPanelTopToBottomFaceConfirmatOps(hostPart: Part, backP
         x: hostAnchor.x,
         y: hostAnchor.y,
         diameter: CONFIRMAT_HEAD_DIAMETER,
-        depth: Math.min(CONFIRMAT_HEAD_DEPTH, hostPart.height),
-        through: false,
+        ...confirmatHostHole(hostPart),
         templateName: 'Back panel top confirmat',
         feature: 'confirmat',
       });
@@ -310,8 +307,7 @@ export function createBackPanelSideConfirmatOps(backPanel: Part, sidePart: Part,
         x: anchor.x,
         y: anchor.y,
         diameter: CONFIRMAT_HEAD_DIAMETER,
-        depth: Math.min(CONFIRMAT_HEAD_DEPTH, sidePart.width),
-        through: false,
+        ...confirmatHostHole(sidePart),
         templateName: 'Back panel side confirmat',
         feature: 'confirmat',
       });

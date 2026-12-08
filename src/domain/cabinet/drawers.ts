@@ -2,7 +2,8 @@
 import type { DrawerRunnerLength, CabinetDrawerStackSpec } from '../cabinet-layout';
 import type { Part } from '../part';
 import { createDrillOperation, getFaceAxis } from '../drill';
-import { CONFIRMAT_HEAD_DEPTH, CONFIRMAT_HEAD_DIAMETER, CONFIRMAT_THREAD_DEPTH, CONFIRMAT_THREAD_DIAMETER, DEFAULT_DRAWER_RUNNER_LENGTH, DRAWER_BOX_HEIGHT_REDUCTION, DRAWER_BOX_WIDTH_REDUCTION, DRAWER_FACADE_SIDE_CLEARANCE, DRAWER_FINGER_CLEARANCE, DRAWER_FRONT_BACK_LOWER_BY, DRAWER_RUNNER_AUTO_BACK_CLEARANCE, DRAWER_RUNNER_AUTO_FRONT_CLEARANCE, DRAWER_RUNNER_LENGTHS, GENERATED_DRAWER_SOURCE_PREFIX, HANDLED_FRONT_GAP, MIN_DRAWER_FACADE_HEIGHT } from './constants';
+import { confirmatHostHole } from '../auto-joinery/core';
+import { CONFIRMAT_HEAD_DIAMETER, CONFIRMAT_THREAD_DEPTH, CONFIRMAT_THREAD_DIAMETER, DEFAULT_DRAWER_RUNNER_LENGTH, DRAWER_BOX_HEIGHT_REDUCTION, DRAWER_BOX_WIDTH_REDUCTION, DRAWER_FACADE_SIDE_CLEARANCE, DRAWER_FINGER_CLEARANCE, DRAWER_FRONT_BACK_LOWER_BY, DRAWER_RUNNER_AUTO_BACK_CLEARANCE, DRAWER_RUNNER_AUTO_FRONT_CLEARANCE, DRAWER_RUNNER_LENGTHS, GENERATED_DRAWER_SOURCE_PREFIX, HANDLED_FRONT_GAP, MIN_DRAWER_FACADE_HEIGHT } from './constants';
 import type { CabinetFrontOpeningMode } from './types';
 
 type DrawerGeometry = {
@@ -78,8 +79,7 @@ export function createDrawerWallConfirmatOps(
         x: sideX,
         y: sidePart.height / 2 - (wallPart.position.y + wallPart.height / 2 - offset - sidePart.position.y),
         diameter: CONFIRMAT_HEAD_DIAMETER,
-        depth: Math.min(CONFIRMAT_HEAD_DEPTH, sidePart.width),
-        through: false,
+        ...confirmatHostHole(sidePart),
         templateName,
         feature: 'confirmat',
       })
@@ -274,8 +274,7 @@ export function createDrawerWallBottomConfirmatOps(wallPart: Part, bottomPart: P
         x: Math.max(8, Math.min(bottomPart.width - 8, x)),
         y: yOnBottom,
         diameter: CONFIRMAT_HEAD_DIAMETER,
-        depth: Math.min(CONFIRMAT_HEAD_DEPTH, bottomPart.height),
-        through: false,
+        ...confirmatHostHole(bottomPart),
         templateName,
         feature: 'confirmat',
       })
@@ -323,8 +322,7 @@ export function createDrawerSideBottomConfirmatOps(sidePart: Part, bottomPart: P
         x: Math.max(8, Math.min(sidePart.thickness - 8, x)),
         y: sideY,
         diameter: CONFIRMAT_HEAD_DIAMETER,
-        depth: Math.min(CONFIRMAT_HEAD_DEPTH, sidePart.width),
-        through: false,
+        ...confirmatHostHole(sidePart),
         templateName,
         feature: 'confirmat',
       })

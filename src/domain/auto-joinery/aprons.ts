@@ -3,7 +3,7 @@ import type { JoineryType } from '../joinery';
 import type { Part } from '../part';
 import { projectWorldPointToFace } from '../face-coords';
 import { createDrillOperation, getFaceAxis } from '../drill';
-import { APRON_PARTITION_CENTER_SHIFT, APRON_SIDE_Y_SHIFT, CONFIRMAT_HEAD_DEPTH, CONFIRMAT_HEAD_DIAMETER, CONFIRMAT_THREAD_DEPTH, CONFIRMAT_THREAD_DIAMETER, RAFIX_CENTER_FROM_EDGE, RAFIX_HOUSING_DEPTH, RAFIX_HOUSING_DIAMETER, RAFIX_MATE_DEPTH, RAFIX_MATE_DIAMETER, type SectionSupport, debugJoineryPair, getApronRafixMateWorldPoint, getCamCenterOffsetFromBottomEdge, getCamCenterOffsetFromMountingEdge, getCamCenterOffsetFromTopEdge, getFaceMaxDepth, getSideInnerFaceWorldX, getWorldAnchorPosition, withGeneratedSource } from './core';
+import { APRON_PARTITION_CENTER_SHIFT, APRON_SIDE_Y_SHIFT, confirmatHostHole, CONFIRMAT_HEAD_DIAMETER, CONFIRMAT_THREAD_DEPTH, CONFIRMAT_THREAD_DIAMETER, RAFIX_CENTER_FROM_EDGE, RAFIX_HOUSING_DEPTH, RAFIX_HOUSING_DIAMETER, RAFIX_MATE_DEPTH, RAFIX_MATE_DIAMETER, type SectionSupport, debugJoineryPair, getApronRafixMateWorldPoint, getCamCenterOffsetFromBottomEdge, getCamCenterOffsetFromMountingEdge, getCamCenterOffsetFromTopEdge, getFaceMaxDepth, getSideInnerFaceWorldX, getWorldAnchorPosition, withGeneratedSource } from './core';
 
 function normalizeApronJoinery(joinery: JoineryType): 'none' | 'confirmat' | 'minifix-dowel' | 'rafix' {
   if (joinery === 'rafix') return 'rafix';
@@ -102,8 +102,7 @@ export function createApronToHostConfirmatOps(apron: Part, host: Part, sourceKey
         x: hostXBase - apron.width / 2 + offset,
         y: hostY,
         diameter: CONFIRMAT_HEAD_DIAMETER,
-        depth: Math.min(CONFIRMAT_HEAD_DEPTH, host.height),
-        through: false,
+        ...confirmatHostHole(host),
         templateName: 'Apron confirmat',
         feature: 'confirmat',
       })
@@ -258,8 +257,7 @@ export function createApronSideConfirmatOps(apron: Part, support: SectionSupport
           x: targetAnchor.x,
           y: targetAnchor.y,
           diameter: CONFIRMAT_HEAD_DIAMETER,
-          depth: Math.min(CONFIRMAT_HEAD_DEPTH, support.supportPart.width),
-          through: false,
+          ...confirmatHostHole(support.supportPart),
           templateName: 'Apron side confirmat',
           feature: 'confirmat',
         });

@@ -2,7 +2,7 @@
 import type { Part } from '../part';
 import { createDrillOperation, getFaceAxis } from '../drill';
 import { projectWorldPointToFace } from '../face-coords';
-import { type AutoJointRuleDraft, CONFIRMAT_HEAD_DEPTH, CONFIRMAT_HEAD_DIAMETER, CONFIRMAT_THREAD_DEPTH, CONFIRMAT_THREAD_DIAMETER, EDGE_DOWEL_DEPTH, EDGE_DOWEL_DIAMETER, MINIFIX_BOLT_DEPTH, MINIFIX_BOLT_DIAMETER, RAFIX_CENTER_FROM_EDGE, RAFIX_HOUSING_DEPTH, RAFIX_HOUSING_DIAMETER, RAFIX_MATE_DEPTH, RAFIX_MATE_DIAMETER, type SectionSupport, camFaceByPartRole, debugJoineryPair, getCamCenterOffsetFromMountingEdge, getCamCenterOffsetFromTopEdge, getCamDowelPairs, getFaceMaxDepth, getHorizontalCenterY, getHorizontalOffsets, getPartitionTopCamFace, getSideInnerFaceWorldX, getSupportCenterX, getTopSupportLocalX, getTopSupportLocalY, getVerticalLocalY, getWorldAnchorPosition, withGeneratedSource } from './core';
+import { type AutoJointRuleDraft, confirmatHostHole, CONFIRMAT_HEAD_DIAMETER, CONFIRMAT_THREAD_DEPTH, CONFIRMAT_THREAD_DIAMETER, EDGE_DOWEL_DEPTH, EDGE_DOWEL_DIAMETER, MINIFIX_BOLT_DEPTH, MINIFIX_BOLT_DIAMETER, RAFIX_CENTER_FROM_EDGE, RAFIX_HOUSING_DEPTH, RAFIX_HOUSING_DIAMETER, RAFIX_MATE_DEPTH, RAFIX_MATE_DIAMETER, type SectionSupport, camFaceByPartRole, debugJoineryPair, getCamCenterOffsetFromMountingEdge, getCamCenterOffsetFromTopEdge, getCamDowelPairs, getFaceMaxDepth, getHorizontalCenterY, getHorizontalOffsets, getPartitionTopCamFace, getSideInnerFaceWorldX, getSupportCenterX, getTopSupportLocalX, getTopSupportLocalY, getVerticalLocalY, getWorldAnchorPosition, withGeneratedSource } from './core';
 
 export function createTopConfirmatOps(horizontalPart: Part, support: SectionSupport, sideKey: string, rules: AutoJointRuleDraft) {
   const source = withGeneratedSource(horizontalPart, sideKey, 'confirmat');
@@ -31,8 +31,7 @@ export function createTopConfirmatOps(horizontalPart: Part, support: SectionSupp
           x: offset,
           y: getVerticalLocalY(horizontalPart, support.supportPart),
           diameter: CONFIRMAT_HEAD_DIAMETER,
-          depth: Math.min(CONFIRMAT_HEAD_DEPTH, support.supportPart.width),
-          through: false,
+          ...confirmatHostHole(support.supportPart),
           templateName: 'Top confirmat',
           feature: 'confirmat',
         })
@@ -49,8 +48,7 @@ export function createTopConfirmatOps(horizontalPart: Part, support: SectionSupp
         x: getSupportCenterX(horizontalPart, support.supportPart),
         y: offset,
         diameter: CONFIRMAT_HEAD_DIAMETER,
-        depth: Math.min(CONFIRMAT_HEAD_DEPTH, horizontalPart.height),
-        through: false,
+        ...confirmatHostHole(horizontalPart),
         templateName: 'Top confirmat',
         feature: 'confirmat',
       })
@@ -298,8 +296,7 @@ export function createOverlayTopConfirmatOps(horizontalPart: Part, supportPart: 
         x: getSupportCenterX(horizontalPart, supportPart),
         y: offset,
         diameter: CONFIRMAT_HEAD_DIAMETER,
-        depth: Math.min(CONFIRMAT_HEAD_DEPTH, horizontalPart.height),
-        through: false,
+        ...confirmatHostHole(horizontalPart),
         templateName: 'Overlay top confirmat',
         feature: 'confirmat',
       })

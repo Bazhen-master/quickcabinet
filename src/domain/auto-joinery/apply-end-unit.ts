@@ -2,7 +2,7 @@
 import type { Part, PartFace, Vec3 } from '../part';
 import { createDrillOperation, getFaceAxis, type DrillOperation } from '../drill';
 import { projectWorldPointToFace } from '../face-coords';
-import { type AutoJointRuleDraft, CONFIRMAT_HEAD_DEPTH, CONFIRMAT_HEAD_DIAMETER, CONFIRMAT_THREAD_DEPTH, CONFIRMAT_THREAD_DIAMETER, appendOps, withGeneratedSource } from './core';
+import { type AutoJointRuleDraft, confirmatHostHole, CONFIRMAT_HEAD_DIAMETER, CONFIRMAT_THREAD_DEPTH, CONFIRMAT_THREAD_DIAMETER, appendOps, withGeneratedSource } from './core';
 
 /** The screw must stay inside the triangle: plate size across the thread at a hole, mm (thread plus wall to the slope). */
 const HOLE_MIN_CROSS_SIZE = CONFIRMAT_THREAD_DEPTH + 20;
@@ -29,8 +29,7 @@ function confirmat(part: Part, face: PartFace, point: Vec3, head: boolean, sourc
     x: local.x,
     y: local.y,
     diameter: head ? CONFIRMAT_HEAD_DIAMETER : CONFIRMAT_THREAD_DIAMETER,
-    depth: head ? Math.min(CONFIRMAT_HEAD_DEPTH, part.width, part.thickness) : CONFIRMAT_THREAD_DEPTH,
-    through: false,
+    ...(head ? confirmatHostHole(part) : { depth: CONFIRMAT_THREAD_DEPTH, through: false }),
     templateName: 'End unit confirmat',
     feature: 'confirmat',
   });

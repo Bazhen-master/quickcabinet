@@ -79,4 +79,3 @@ export const MIN_TIER_HEIGHT = 50;
 export const CONFIRMAT_THREAD_DIAMETER = 5;
 export const CONFIRMAT_THREAD_DEPTH = 50;
 export const CONFIRMAT_HEAD_DIAMETER = 8;
-export const CONFIRMAT_HEAD_DEPTH = 16;

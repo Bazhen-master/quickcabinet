@@ -4,7 +4,7 @@ import { createDrillOperation, getFaceAxis, type DrillOperation } from '../drill
 import { projectWorldPointToFace } from '../face-coords';
 import type { JoineryType } from '../joinery';
 import type { CabinetSection } from '../cabinet-layout';
-import { type AutoJointRuleDraft, CONFIRMAT_HEAD_DEPTH, CONFIRMAT_HEAD_DIAMETER, CONFIRMAT_THREAD_DEPTH, CONFIRMAT_THREAD_DIAMETER, RAFIX_CENTER_FROM_EDGE, RAFIX_HOUSING_DEPTH, RAFIX_HOUSING_DIAMETER, RAFIX_MATE_DEPTH, RAFIX_MATE_DIAMETER, type ResolvedShelfSideJoinery, SHELF_JOINERY_REBUILD_STAGE, type SectionSupport, type ShelfSidePipelineStat, camFaceByPartRole, createShelfSideSourceKey, getCamCenterOffsetFromBottomEdge, getCamCenterOffsetFromMountingEdge, getCamDowelPairs, getFaceMaxDepth, getHorizontalCenterY, getHorizontalOffsets, getHorizontalSideLocalX, getPartitionBottomCamFace, getShelfCamDowelPairs, getShelfDepthOffsets, getSupportCenterX, getSupportFaceLocalX, getSupportFaceWorldX, getVerticalLocalY, getWorldAnchorPosition, shelfPinFlexibleStep, shouldDebugJoinery, withGeneratedSource } from './core';
+import { type AutoJointRuleDraft, confirmatHostHole, CONFIRMAT_HEAD_DIAMETER, CONFIRMAT_THREAD_DEPTH, CONFIRMAT_THREAD_DIAMETER, RAFIX_CENTER_FROM_EDGE, RAFIX_HOUSING_DEPTH, RAFIX_HOUSING_DIAMETER, RAFIX_MATE_DEPTH, RAFIX_MATE_DIAMETER, type ResolvedShelfSideJoinery, SHELF_JOINERY_REBUILD_STAGE, type SectionSupport, type ShelfSidePipelineStat, camFaceByPartRole, createShelfSideSourceKey, getCamCenterOffsetFromBottomEdge, getCamCenterOffsetFromMountingEdge, getCamDowelPairs, getFaceMaxDepth, getHorizontalCenterY, getHorizontalOffsets, getHorizontalSideLocalX, getPartitionBottomCamFace, getShelfCamDowelPairs, getShelfDepthOffsets, getSupportCenterX, getSupportFaceLocalX, getSupportFaceWorldX, getVerticalLocalY, getWorldAnchorPosition, shelfPinFlexibleStep, shouldDebugJoinery, withGeneratedSource } from './core';
 import { createPartitionTopMinifixDowelOps, createPartitionTopRafixOps, createTopConfirmatOps, createTopMinifixDowelOps } from './top';
 import { createHorizontalConfirmatDowelOps } from './confirmat-dowel';
 
@@ -36,8 +36,7 @@ function createHorizontalConfirmatOps(horizontalPart: Part, support: SectionSupp
         x: getSupportFaceLocalX(support.supportPart, support.supportFace, offset),
         y: getVerticalLocalY(horizontalPart, support.supportPart),
         diameter: CONFIRMAT_HEAD_DIAMETER,
-        depth: Math.min(CONFIRMAT_HEAD_DEPTH, support.supportPart.width),
-        through: false,
+        ...confirmatHostHole(support.supportPart),
         templateName: 'Confirmat',
         feature: 'confirmat',
       })
@@ -136,8 +135,7 @@ export function createBottomPartitionConfirmatOps(bottomPart: Part, support: Sec
         x: partitionCenterX,
         y: offset,
         diameter: CONFIRMAT_HEAD_DIAMETER,
-        depth: Math.min(CONFIRMAT_HEAD_DEPTH, bottomPart.height),
-        through: false,
+        ...confirmatHostHole(bottomPart),
         templateName: 'Partition bottom confirmat',
         feature: 'confirmat',
       })
