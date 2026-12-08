@@ -2,7 +2,7 @@
 
 Browser CAD for cabinet furniture: build cabinets from panels, auto-generate joinery drilling (confirmat / minifix / rafix / dowels / shelf pins / hinges), export cutting lists and NC drilling programs. User speaks Russian — reply in Russian.
 
-Stack: React 18 + TypeScript (strict) + Vite 5, three.js via @react-three/fiber + drei, zustand, vitest. No git. Deployed as static site on Render (`render.yaml`).
+Stack: React 18 + TypeScript (strict) + Vite 5, three.js via @react-three/fiber + drei, zustand, vitest. Git (local repo, branch `main`). Deployed as static site on Render (`render.yaml`).
 
 ## Commands
 - Typecheck (use to verify changes, ~12s): `npx tsc --noEmit -p .`
@@ -27,6 +27,9 @@ Stack: React 18 + TypeScript (strict) + Vite 5, three.js via @react-three/fiber 
   - Confirmat + dowel (`confirmat-dowel`, 26163 carcass joint): `auto-joinery/confirmat-dowel.ts`, world-geometry based (`createConfirmatDowelJointOps`: edge part → host face; host through Ø7 / edge 34, dowel 11 / 22; grid 32 from 69, last hole ≥ 53 from the back, +32 with an overlay HDF — `jointBackReserve`; partition joints only front+back pairs). Wired for top/bottom/partitions/dividers only (not back panels, aprons, shelves).
   - `joinery.ts` (`JoineryType`, `SideJoinery`), `drill-spacing.ts` (conflicts, normalize), `geometry.ts` (bounds, snap, relative placement), `templates.ts` (hole templates), `validation.ts`.
   - `face-coords.ts` — the only face-local ↔ world conversion (`getFacePointWorld`, `projectWorldPointToFace`); don't re-implement it.
+  - `getSheetThickness(part)` (`part.ts`) — board thickness = the smallest of width/height/thickness (`Part.thickness` is the Z size: a standing side's depth). Use it for cutting lists, exports, depths. `getPlyFaces` also lives in `part.ts` (re-exported by `nc-export.ts`).
+  - `confirmatHostHole(host)` (`auto-joinery/core.ts`) — confirmat head hole in the host's ply face: through, depth = sheet thickness. `dowelDepth(part, face)` — Ø8 dowel depth: 22 into an edge, 12 into a ply face (≤ thickness − 4); the confirmat-dowel joint keeps its reference 22 + 11.
+  - `machine-profile.ts` — `PROFILE_26163` (ply tools by diameter, mark tool, default T6) read by «переделка» via `getPlyToolForProfile`; `findMixedDiameterTools` feeds the warning above the «Переделка» button (one tool getting several diameters).
   - Drawer block (`CabinetDrawerStackSpec.block` in `cabinet-layout.ts`): owns its local dividers (inner + optional base for a niche), placed in mm by the builder; zones are named after the divider below (`zone-base`, `zone-above-<dividerId>`).
   - Auto joinery runs once: `buildSimpleCabinet` returns raw parts, `rebuildCabinetGroup(parts, groupId, draft, rules)` applies it.
   - Back panel kind (`backPanelKind`, cabinet option): `panel` (board of carcass thickness, fastened), `hdf-overlay` (3 mm sheet nailed on the back edges, 2 smaller than the carcass on every side — `HDF_OVERLAY_EDGE_INSET`, inner parts full depth, no joinery) or `hdf` — one 3 mm sheet 6 mm larger than the opening in grooves (`HDF_GROOVE_*`: 14 from the back edge, 5 deep, through) on sides/top/bottom, joinery none; inner parts stop at the groove (`getBackInset`). Cabinet option `withHangers` (adjustable wall hangers) cuts 20x30 notches in both top HDF corners: `Part.cornerNotches` (XY-plane plates only), outline `getPartOutlineXY`, drawn by `NotchedPanelGeometry`, cut as the contour in «переделка». Grooves are builder-owned (`generated-groove:`), rendered by `GrooveMarkers`, exported as T1 in «переделка».

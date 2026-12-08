@@ -1,6 +1,6 @@
 // applyGeneratedJoinery — пересборка автоприсадки: для каждого корпуса контекст и шаги из apply-*.ts.
 import type { Part } from '../part';
-import { type AutoJointRuleDraft, type ShelfSidePipelineStat, isSectionBackPanel, isPlinthEnabled, isOverlayTop, withoutFrontOverhang, type SectionSupport, getDefaultAutoJointRules, withoutGeneratedOps, countOpsBySource } from './core';
+import { shouldDebugJoinery, type AutoJointRuleDraft, type ShelfSidePipelineStat, isSectionBackPanel, isPlinthEnabled, isOverlayTop, withoutFrontOverhang, type SectionSupport, getDefaultAutoJointRules, withoutGeneratedOps, countOpsBySource } from './core';
 import type { DrillOperation } from '../drill';
 import { resolveCabinetTierLayouts } from '../cabinet-layout';
 import { createEmptySideJoinery } from '../joinery';
@@ -130,7 +130,7 @@ export function applyGeneratedJoinery(parts: Part[], rules: AutoJointRuleDraft =
   const finalizedShelfStats = shelfDebugDecisions.map((stat) => {
     const finalStoredOps = stat.sourceKey ? countOpsBySource(result, stat.sourceKey) : 0;
     const renderedMarkers = finalStoredOps;
-    if (finalStoredOps > stat.generatedOps) {
+    if (shouldDebugJoinery && finalStoredOps > stat.generatedOps) {
       console.warn('[shelf-joinery-debug][stale-ops-detected]', {
         shelfId: stat.shelfId,
         side: stat.side,
