@@ -27,6 +27,10 @@ const HINGE_FRONT_EDGE_GAP = 2;
 const HINGE_FLUSH_TOLERANCE = 0.5;
 const HINGE_BLOCK_CLEARANCE = 28;
 const HINGE_SEARCH_STEP = 32;
+/** Минимум между центрами соседних чашек: два шага системы 32. */
+const HINGE_MIN_CENTER_DISTANCE = 64;
+/** Минимум от центра чашки до конца фасада. */
+const HINGE_MIN_END_OFFSET = 35;
 
 function parseMainFrontSourceId(sourceId?: string | null) {
   if (!sourceId?.startsWith('front-main:')) return null;
@@ -59,7 +63,13 @@ function getPreferredHingeCenters(span: number, gaps: HingeEndGaps) {
   const top = Math.min(span / 2, edge - gaps.start);
   const bottom = Math.max(top, span - (edge - gaps.end));
   if (count <= 1) return [span / 2];
-  if (count === 2) return [top, bottom];
+  if (count === 2) {
+    if (bottom - top >= HINGE_MIN_CENTER_DISTANCE) return [top, bottom];
+    // Низкий фасад: чашки на обычных отступах наложились бы — разносим симметрично.
+    const offset = Math.max(HINGE_MIN_END_OFFSET, (span - HINGE_MIN_CENTER_DISTANCE) / 2);
+    if (span - 2 * offset < HINGE_MIN_CENTER_DISTANCE) return [span / 2]; // фасад слишком мал для двух петель
+    return [offset, span - offset];
+  }
   const usableSpan = Math.max(0, bottom - top);
   const step = usableSpan / Math.max(1, count - 1);
   return Array.from({ length: count }, (_, index) => top + step * index);
