@@ -141,6 +141,17 @@ export function getSheetThickness(part: Pick<Part, 'width' | 'height' | 'thickne
   return Math.min(part.width, part.height, part.thickness);
 }
 
+// Пласть — две грани, перпендикулярные наименьшему размеру детали. Какие именно это
+// грани, зависит от ориентации: у стоящей боковины (16 x 790 x 325) пласти называются
+// left/right, у лежащей полки — top/bottom. На линейном присадочном пласть не
+// обрабатывается вовсе, её отверстия идут на обрабатывающий центр.
+export function getPlyFaces(part: Part): ReadonlySet<PartFace> {
+  const min = Math.min(part.width, part.height, part.thickness);
+  if (part.thickness === min) return new Set(['front', 'back'] as const);
+  if (part.width === min) return new Set(['left', 'right'] as const);
+  return new Set(['top', 'bottom'] as const);
+}
+
 /**
  * Контур треугольной горизонтальной пластины в плоскости XZ: x — от левой кромки, y — от задней (меньший Z) к передней.
  * Вершины: прямой угол и концы катетов.

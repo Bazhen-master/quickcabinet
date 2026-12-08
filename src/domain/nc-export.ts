@@ -1,6 +1,6 @@
 import type { DrillOperation } from './drill';
 import { getFacePointWorld } from './face-coords';
-import { getSheetThickness, type Part } from './part';
+import { getPlyFaces, getSheetThickness, type Part } from './part';
 
 function asMm(value: number) {
   return Number.isFinite(value) ? value.toFixed(3) : '0.000';
@@ -206,16 +206,7 @@ const FACE_ORDER = ['M601', 'M602', 'M603', 'M604'];
 // Базис пишет файлы с CRLF — станок ждёт того же.
 const NC_EOL = '\r\n';
 
-// Пласть — две грани, перпендикулярные наименьшему размеру детали. Какие именно это
-// грани, зависит от ориентации: у стоящей боковины (16 x 790 x 325) пласти называются
-// left/right, у лежащей полки — top/bottom. На линейном присадочном пласть не
-// обрабатывается вовсе, её отверстия идут на обрабатывающий центр.
-export function getPlyFaces(part: Part): ReadonlySet<DrillOperation['face']> {
-  const min = Math.min(part.width, part.height, part.thickness);
-  if (part.thickness === min) return new Set(['front', 'back'] as const);
-  if (part.width === min) return new Set(['left', 'right'] as const);
-  return new Set(['top', 'bottom'] as const);
-}
+export { getPlyFaces } from './part';
 
 export function buildPresadkaNc(part: Part): string {
   const plyFaces = getPlyFaces(part);

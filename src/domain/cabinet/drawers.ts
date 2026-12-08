@@ -2,7 +2,7 @@
 import type { DrawerRunnerLength, CabinetDrawerStackSpec } from '../cabinet-layout';
 import type { Part } from '../part';
 import { createDrillOperation, getFaceAxis } from '../drill';
-import { confirmatHostHole } from '../auto-joinery/core';
+import { confirmatHostHole, dowelDepth } from '../auto-joinery/core';
 import { CONFIRMAT_HEAD_DIAMETER, CONFIRMAT_THREAD_DEPTH, CONFIRMAT_THREAD_DIAMETER, DEFAULT_DRAWER_RUNNER_LENGTH, DRAWER_BOX_HEIGHT_REDUCTION, DRAWER_BOX_WIDTH_REDUCTION, DRAWER_FACADE_SIDE_CLEARANCE, DRAWER_FINGER_CLEARANCE, DRAWER_FRONT_BACK_LOWER_BY, DRAWER_RUNNER_AUTO_BACK_CLEARANCE, DRAWER_RUNNER_AUTO_FRONT_CLEARANCE, DRAWER_RUNNER_LENGTHS, GENERATED_DRAWER_SOURCE_PREFIX, HANDLED_FRONT_GAP, MIN_DRAWER_FACADE_HEIGHT } from './constants';
 import type { CabinetFrontOpeningMode } from './types';
 
@@ -143,7 +143,7 @@ export function createDrawerFacadeMinifixOps(facadePart: Part, sidePart: Part, s
         x: xOnFacade,
         y: dowelYOnFacade,
         diameter: 8,
-        depth: Math.min(12, facadePart.thickness),
+        depth: dowelDepth(facadePart, 'back'),
         through: false,
         templateName: 'Drawer facade dowel',
         feature: 'dowel',
@@ -185,7 +185,7 @@ export function createDrawerFacadeMinifixOps(facadePart: Part, sidePart: Part, s
         x: sidePart.width / 2,
         y: dowelYOnSide,
         diameter: 8,
-        depth: Math.min(12, sidePart.thickness),
+        depth: dowelDepth(sidePart, 'front'),
         through: false,
         templateName: 'Drawer facade dowel',
         feature: 'dowel',

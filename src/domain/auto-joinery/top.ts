@@ -2,7 +2,7 @@
 import type { Part } from '../part';
 import { createDrillOperation, getFaceAxis } from '../drill';
 import { projectWorldPointToFace } from '../face-coords';
-import { type AutoJointRuleDraft, confirmatHostHole, CONFIRMAT_HEAD_DIAMETER, CONFIRMAT_THREAD_DEPTH, CONFIRMAT_THREAD_DIAMETER, EDGE_DOWEL_DEPTH, EDGE_DOWEL_DIAMETER, MINIFIX_BOLT_DEPTH, MINIFIX_BOLT_DIAMETER, RAFIX_CENTER_FROM_EDGE, RAFIX_HOUSING_DEPTH, RAFIX_HOUSING_DIAMETER, RAFIX_MATE_DEPTH, RAFIX_MATE_DIAMETER, type SectionSupport, camFaceByPartRole, debugJoineryPair, getCamCenterOffsetFromMountingEdge, getCamCenterOffsetFromTopEdge, getCamDowelPairs, getFaceMaxDepth, getHorizontalCenterY, getHorizontalOffsets, getPartitionTopCamFace, getSideInnerFaceWorldX, getSupportCenterX, getTopSupportLocalX, getTopSupportLocalY, getVerticalLocalY, getWorldAnchorPosition, withGeneratedSource } from './core';
+import { type AutoJointRuleDraft, confirmatHostHole, dowelDepth, CONFIRMAT_HEAD_DIAMETER, CONFIRMAT_THREAD_DEPTH, CONFIRMAT_THREAD_DIAMETER, EDGE_DOWEL_DEPTH, EDGE_DOWEL_DIAMETER, MINIFIX_BOLT_DEPTH, MINIFIX_BOLT_DIAMETER, RAFIX_CENTER_FROM_EDGE, RAFIX_HOUSING_DEPTH, RAFIX_HOUSING_DIAMETER, RAFIX_MATE_DEPTH, RAFIX_MATE_DIAMETER, type SectionSupport, camFaceByPartRole, debugJoineryPair, getCamCenterOffsetFromMountingEdge, getCamCenterOffsetFromTopEdge, getCamDowelPairs, getFaceMaxDepth, getHorizontalCenterY, getHorizontalOffsets, getPartitionTopCamFace, getSideInnerFaceWorldX, getSupportCenterX, getTopSupportLocalX, getTopSupportLocalY, getVerticalLocalY, getWorldAnchorPosition, withGeneratedSource } from './core';
 
 export function createTopConfirmatOps(horizontalPart: Part, support: SectionSupport, sideKey: string, rules: AutoJointRuleDraft) {
   const source = withGeneratedSource(horizontalPart, sideKey, 'confirmat');
@@ -109,7 +109,7 @@ export function createTopMinifixDowelOps(horizontalPart: Part, support: SectionS
         x: pair.dowelX,
         y: getHorizontalCenterY(horizontalPart),
         diameter: 8,
-        depth: Math.min(12, horizontalPart.width),
+        depth: dowelDepth(horizontalPart, sideKey === 'left' ? 'left' : 'right'),
         through: false,
         templateName: 'Top dowel',
         feature: 'dowel',
@@ -135,7 +135,7 @@ export function createTopMinifixDowelOps(horizontalPart: Part, support: SectionS
         x: getTopSupportLocalX(horizontalPart, support, pair.dowelX),
         y: getTopSupportLocalY(horizontalPart, support, pair.dowelX),
         diameter: EDGE_DOWEL_DIAMETER,
-        depth: Math.min(EDGE_DOWEL_DEPTH, getFaceMaxDepth(support.supportPart, support.supportFace)),
+        depth: dowelDepth(support.supportPart, support.supportFace),
         through: false,
         templateName: 'Top dowel',
         feature: 'dowel',
@@ -172,7 +172,7 @@ export function createPartitionTopMinifixDowelOps(horizontalPart: Part, support:
         x: partitionCenterX,
         y: pair.dowelX,
         diameter: 8,
-        depth: Math.min(12, horizontalPart.height),
+        depth: dowelDepth(horizontalPart, 'bottom'),
         through: false,
         templateName: 'Partition top dowel',
         feature: 'dowel',
@@ -227,7 +227,7 @@ export function createPartitionTopMinifixDowelOps(horizontalPart: Part, support:
           x: support.supportPart.width / 2,
           y: carrierDowelAnchor.x,
           diameter: 8,
-          depth: Math.min(12, support.supportPart.height),
+          depth: dowelDepth(support.supportPart, 'top'),
           through: false,
           templateName: 'Partition top dowel',
           feature: 'dowel',
@@ -369,7 +369,7 @@ export function createOverlayTopMinifixOps(horizontalPart: Part, support: Sectio
           x: mateCenterX,
           y: pair.dowelX,
           diameter: 8,
-          depth: Math.min(12, horizontalPart.height),
+          depth: dowelDepth(horizontalPart, 'bottom'),
           through: false,
           templateName: 'Overlay top dowel',
           feature: 'dowel',
@@ -428,7 +428,7 @@ export function createOverlayTopMinifixOps(horizontalPart: Part, support: Sectio
             x: supportPart.width / 2,
             y: carrierDowelAnchor.x,
             diameter: EDGE_DOWEL_DIAMETER,
-            depth: Math.min(EDGE_DOWEL_DEPTH, supportPart.height),
+            depth: dowelDepth(supportPart, 'top'),
             through: false,
             templateName: 'Overlay top dowel',
             feature: 'dowel',

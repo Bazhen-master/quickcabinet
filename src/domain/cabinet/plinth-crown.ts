@@ -1,9 +1,10 @@
 // Цоколь и карниз (верхние царги): их присадка к корпусу.
 import type { Part } from '../part';
 import { createDrillOperation, getFaceAxis } from '../drill';
+import { dowelDepth } from '../auto-joinery/core';
 import { projectWorldPointToFace, getFacePointWorld } from '../face-coords';
 import { resolveCabinetLayout } from '../cabinet-layout';
-import { GENERATED_CROWN_SOURCE_PREFIX, GENERATED_PLINTH_SOURCE_PREFIX, MINIFIX_CENTER_OFFSET, MINIFIX_CONNECTOR_CHANNEL_DEPTH, MINIFIX_CONNECTOR_CHANNEL_DIAMETER, MINIFIX_CONNECTOR_PIN_DEPTH, MINIFIX_CONNECTOR_PIN_DIAMETER, PLINTH_DOWEL_DEPTH, PLINTH_DOWEL_DIAMETER, PLINTH_MINIFIX_DOWEL_SPACING, PLINTH_TO_BOTTOM_MAX_DOWEL_SPACING, TOP_RAIL_CONNECTOR_PIN_BOTTOM_OFFSET, TOP_RAIL_MINIFIX_EDGE_OFFSET, TOP_RAIL_MINIFIX_SPACING } from './constants';
+import { GENERATED_CROWN_SOURCE_PREFIX, GENERATED_PLINTH_SOURCE_PREFIX, MINIFIX_CENTER_OFFSET, MINIFIX_CONNECTOR_CHANNEL_DEPTH, MINIFIX_CONNECTOR_CHANNEL_DIAMETER, MINIFIX_CONNECTOR_PIN_DEPTH, MINIFIX_CONNECTOR_PIN_DIAMETER, PLINTH_DOWEL_DIAMETER, PLINTH_MINIFIX_DOWEL_SPACING, PLINTH_TO_BOTTOM_MAX_DOWEL_SPACING, TOP_RAIL_CONNECTOR_PIN_BOTTOM_OFFSET, TOP_RAIL_MINIFIX_EDGE_OFFSET, TOP_RAIL_MINIFIX_SPACING } from './constants';
 
 function clampMinifixOffset(span: number) {
   return Math.max(9, Math.min(span - 9, MINIFIX_CENTER_OFFSET));
@@ -95,7 +96,7 @@ export function createPlinthSideDowelOps(sidePart: Part, railPart: Part, side: '
         x: zOffset,
         y,
         diameter: 8,
-        depth: Math.min(12, sidePart.width),
+        depth: dowelDepth(sidePart, sideFace),
         through: false,
         templateName: 'Plinth dowel',
         feature: 'dowel',
@@ -109,7 +110,7 @@ export function createPlinthSideDowelOps(sidePart: Part, railPart: Part, side: '
         x: railPart.thickness / 2,
         y,
         diameter: 8,
-        depth: Math.min(18, railPart.width),
+        depth: dowelDepth(railPart, railFace),
         through: false,
         templateName: 'Plinth dowel',
         feature: 'dowel',
@@ -152,7 +153,7 @@ export function createPlinthBraceMinifixOps(frontRail: Part, backRail: Part, bra
         x: frontX,
         y: dowelY,
         diameter: PLINTH_DOWEL_DIAMETER,
-        depth: Math.min(PLINTH_DOWEL_DEPTH, frontRail.thickness),
+        depth: dowelDepth(frontRail, 'back'),
         through: false,
         templateName: 'Plinth brace dowel',
         feature: 'dowel',
@@ -178,7 +179,7 @@ export function createPlinthBraceMinifixOps(frontRail: Part, backRail: Part, bra
         x: backX,
         y: dowelY,
         diameter: PLINTH_DOWEL_DIAMETER,
-        depth: Math.min(PLINTH_DOWEL_DEPTH, backRail.thickness),
+        depth: dowelDepth(backRail, 'front'),
         through: false,
         templateName: 'Plinth brace dowel',
         feature: 'dowel',
@@ -216,7 +217,7 @@ export function createPlinthBraceMinifixOps(frontRail: Part, backRail: Part, bra
         x: braceEdgeX,
         y: dowelY,
         diameter: PLINTH_DOWEL_DIAMETER,
-        depth: Math.min(PLINTH_DOWEL_DEPTH, brace.thickness),
+        depth: dowelDepth(brace, 'front'),
         through: false,
         templateName: 'Plinth brace dowel front',
         feature: 'dowel',
@@ -252,7 +253,7 @@ export function createPlinthBraceMinifixOps(frontRail: Part, backRail: Part, bra
         x: braceEdgeX,
         y: dowelY,
         diameter: PLINTH_DOWEL_DIAMETER,
-        depth: Math.min(PLINTH_DOWEL_DEPTH, brace.thickness),
+        depth: dowelDepth(brace, 'back'),
         through: false,
         templateName: 'Plinth brace dowel back',
         feature: 'dowel',
@@ -283,7 +284,7 @@ export function createPlinthToBottomDowelOps(bottom: Part, rail: Part, node: 'fr
         x,
         y: bottomFaceY,
         diameter: PLINTH_DOWEL_DIAMETER,
-        depth: Math.min(PLINTH_DOWEL_DEPTH, bottom.height),
+        depth: dowelDepth(bottom, 'bottom'),
         through: false,
         templateName: 'Plinth to bottom dowel',
         feature: 'dowel',
@@ -297,7 +298,7 @@ export function createPlinthToBottomDowelOps(bottom: Part, rail: Part, node: 'fr
         x,
         y: railFaceY,
         diameter: PLINTH_DOWEL_DIAMETER,
-        depth: Math.min(PLINTH_DOWEL_DEPTH, rail.height),
+        depth: dowelDepth(rail, 'top'),
         through: false,
         templateName: 'Plinth to bottom dowel',
         feature: 'dowel',
