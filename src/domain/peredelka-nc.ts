@@ -22,6 +22,7 @@
 
 import { isDrillOperation, isGrooveOperation, type DrillOperation, type GrooveOperation } from './drill';
 import { getFacePointWorld } from './face-coords';
+import { getPlyToolForProfile, PROFILE_26163 } from './machine-profile';
 import { getPlyFaces, numberParts, PRODUCT_NUMBER } from './nc-export';
 import { getPartOutlineXY, getSheetThickness, getTriangleOutlineXZ, type Part, type PartFace, type Vec3 } from './part';
 
@@ -250,17 +251,9 @@ function getPlyFrame(part: Part, face: PartFace) {
 
 // Инструменты пластевого сверления. Чашка петли и корпус эксцентрика узнаются по диаметру,
 // метка — по глубине до 2 мм. Всё остальное Базис сверлит одним T6 — и глухие Ø5/Ø8,
-// и сквозные: в эталоне 26163 других сверлильных кодов на пласти нет.
-const PLY_TOOL_BY_DIAMETER: Record<number, PlyTool> = {
-  35: 'T8',
-  15: 'T7',
-};
-const MARK_MAX_DEPTH = 2;
-
+// и сквозные: в эталоне 26163 других сверлильных кодов на пласти нет. Правила — в PROFILE_26163.
 function getPlyTool(op: DrillOperation): PlyTool {
-  const byDiameter = PLY_TOOL_BY_DIAMETER[Math.round(op.diameter)];
-  if (byDiameter) return byDiameter;
-  return !op.through && op.depth <= MARK_MAX_DEPTH ? 'T3' : 'T6';
+  return getPlyToolForProfile(op, PROFILE_26163) as PlyTool;
 }
 
 function isThroughOp(part: Part, op: DrillOperation) {

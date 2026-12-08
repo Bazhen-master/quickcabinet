@@ -6,6 +6,7 @@ import { Inspector, type InspectorAnchorId, type InspectorAnchorRequest } from '
 import { SketchWindow } from './ui/sketch-window';
 import { t } from './i18n';
 import { buildCuttingList, buildSheetPlan, DEFAULT_SHEET, type SheetPlanOptions } from './domain/cutting-list';
+import { findMixedDiameterTools } from './domain/machine-profile';
 import { saveNcExport, saveProductionCsvExport, savePeredelkaZip, savePresadkaZip } from './infra/export-nc';
 import { getCabinetModuleState } from './domain/cabinet-builder';
 import { ErrorBoundary } from './ui/error-boundary';
@@ -61,7 +62,7 @@ export default function App() {
   const cuttingPlan = useMemo(() => {
     if (!cuttingPlanOpen) return null;
     const rows = buildCuttingList(project.parts, language);
-    return { rows, plan: buildSheetPlan(rows, sheetOptions) };
+    return { rows, plan: buildSheetPlan(rows, sheetOptions), toolWarnings: findMixedDiameterTools(project.parts) };
   }, [cuttingPlanOpen, language, project.parts, sheetOptions]);
 
   // Left navigation: flat rows (no card per item), highlighted like the inspector tree.
@@ -478,7 +479,7 @@ export default function App() {
                 </div>
               ) : null}
               {cuttingPlan && (() => {
-                const { rows, plan } = cuttingPlan;
+                const { rows, plan, toolWarnings } = cuttingPlan;
                 if (rows.length === 0) return null;
                 const totalSheets = plan.reduce((sum, group) => sum + group.sheetsNeeded, 0);
                 const ru = language === 'ru';
@@ -558,6 +559,11 @@ export default function App() {
                         <span>{ru ? 'Присадка' : 'Boring'}</span>
                         <span style={formatTagStyle}>ZIP</span>
                       </button>
+                      {toolWarnings.map((warning) => (
+                        <div key={warning.tool} style={{ fontSize: 10, color: '#f59e0b' }}>
+                          {t(language, 'mixedToolDiameters').replace('{tool}', warning.tool).replace('{diameters}', warning.diameters.join(', '))}
+                        </div>
+                      ))}
                       <button onClick={() => savePeredelkaZip(project.parts)} title={ru ? 'Пластевая обработка и контур для обрабатывающего центра (профиль цеха 26163)' : 'Face machining and contour for the CNC router (shop profile 26163)'} style={exportButtonStyle}>
                         <span aria-hidden="true">⬇</span>
                         <span>{ru ? 'Переделка' : 'Face machining'}</span>
